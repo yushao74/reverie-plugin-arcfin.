@@ -1,0 +1,30 @@
+@font-face{font-family:hm-anton;src:url(../fonts/anton.woff)}
+@font-face{font-family:hm-hei;src:url(../fonts/hei.woff)}
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;overflow:hidden}
+button{-webkit-appearance:none;appearance:none;border-radius:0;min-width:0;min-height:0;padding:0;line-height:normal;font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+canvas{display:block}
+#stage{position:absolute;inset:0;overflow:hidden}
+.drag{touch-action:none}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:40}
+#toast{position:absolute;left:8px;right:8px;bottom:8px;z-index:50;padding:8px 10px;background:#111;color:#fff;font:12px/1.4 sans-serif;border-left:4px solid #fff;opacity:0;pointer-events:none;transition:opacity .15s}
+#toast.on{opacity:1}
+#stage.zoom{right:auto;bottom:auto;width:125%;height:125%;transform:scale(.8);transform-origin:0 0}
+
+/* 用户自己起的图层名：字体子集里没有的字会混排，直接用系统字体 */
+#stage .un{font-family:system-ui,sans-serif}
+
+:root{--black:#08080a;--white:#fffefa;--red:#ee0924;--muted:#aaa9ab;--line:#37363b}
+body{background:var(--black);color:var(--white);font:14px/1.2 hm-hei,sans-serif}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+.mark{width:1.2em;height:1.2em;vertical-align:middle;flex:none;pointer-events:none}
+#toast{background:#202024;border-left-color:var(--red)}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001s!important;animation-delay:0s!important;transition:none!important}}
+:root{--dot:radial-gradient(circle,#08080a70 .85px,transparent 1.05px);--star:polygon(50% 0,60% 35%,97% 31%,67% 55%,76% 93%,48% 70%,13% 98%,30% 56%,0 38%,38% 35%)}
+/* 三种撕口只作用在纸张和字形上。 */
+:root{
+ --tear:polygon(0 17%,22% 9%,20% 14%,34% 6%,32% 9%,63% 0,54% 8%,64% 6%,62% 9%,100% 0,94% 22%,97% 17%,89% 49%,98% 36%,93% 76%,71% 83%,76% 78%,67% 85%,69% 80%,47% 95%,50% 88%,6% 100%,9% 88%,0 91%,5% 69%,2% 71%);
+ --rip:polygon(0 0,22% 7%,19% 3%,77% 12%,73% 5%,98% 11%,94% 32%,100% 30%,96% 84%,85% 94%,88% 88%,54% 99%,60% 91%,35% 95%,37% 91%,6% 99%,10% 72%,0 79%,8% 52%,3% 59%);
+ --bite:polygon(0 62%,29% 53%,18% 60%,67% 40%,56% 48%,100% 25%,100% 39%,71% 50%,76% 46%,42% 64%,49% 57%,0 82%);
+}

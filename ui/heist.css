@@ -1,0 +1,465 @@
+/* 280 × 410 逻辑尺寸。标题与页签固定，只滚动内容层。 */
+#stage.zoom,.heist,.hs-view{overflow:hidden;overflow:clip}
+.heist,.hs-view{position:absolute;inset:0}
+.hs-view{display:grid;grid-template-rows:64px minmax(0,1fr) 49px;grid-template-columns:minmax(0,1fr)}
+/* 斜切标题与固定导航。细部操作使用整块矩形热区。 */
+.heist{isolation:isolate}
+.heist:before,.heist:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+.heist:before{background:var(--red);clip-path:polygon(100% 0,100% 12%,39% 17%,58% 12%,36% 13%,0 20%,0 17%)}
+.heist:after{background:var(--dot) 0 0 / 4px 4px;clip-path:polygon(15% 0,100% 0,100% 8%,0 22%)}
+.hs-title{display:flex;justify-content:space-between;align-items:center;padding:0 16px 0 9px;position:relative;isolation:isolate;z-index:1}
+.hs-back{display:flex;align-items:center;gap:7px;font-size:15px;height:44px;padding:0 9px 0 4px;transform:rotate(-4deg)}
+.hs-back .mark{width:22px;color:var(--red)}
+.hs-back:active{color:var(--red)}
+.hs-title h1{display:flex;align-items:center;transform:rotate(-7deg) skew(-6deg);font:400 46px/1 hm-hei,sans-serif;animation:head-in .21s cubic-bezier(.1,.75,.2,1.1) both}
+.hs-title em{font-style:normal;position:relative;isolation:isolate}
+.hs-title .k0{-webkit-text-stroke:7px var(--black);paint-order:stroke fill}
+.hs-title .k0:after,.hs-roster .first .k0:after{content:attr(data-glyph);position:absolute;inset:0;color:var(--red);-webkit-text-stroke:0;transform:translate(2px,-1px);clip-path:polygon(0 62%,59% 44%,48% 51%,100% 35%,100% 43%,48% 57%,53% 53%,0 74%)}
+.hs-title .k1{color:var(--black);margin-left:3px;font-size:.8em;padding:2px 4px 4px;transform:rotate(11deg);background:var(--white);box-shadow:4px 4px var(--black)}
+.hs-body{min-height:0;min-width:0;overflow:auto;animation:enter .21s cubic-bezier(.14,.86,.2,1) both}
+@keyframes head-in{from{translate:36px -8px;scale:1.4}}
+@keyframes enter{from{opacity:0;translate:-22px 10px}to{opacity:1;translate:0 0}}
+.slash{position:absolute;inset:0;pointer-events:none;z-index:10;background:var(--white);animation:slash .19s cubic-bezier(.7,.1,.15,1) both}
+.slash:before{content:"";position:absolute;inset:0;background:var(--black);clip-path:polygon(0 0,100% 0,100% 34%,0 75%)}
+@keyframes slash{0%{clip-path:polygon(0 0,0 0,0 0,0 0)}32%{clip-path:polygon(0 12%,100% 0,100% 34%,0 78%)}100%{clip-path:polygon(100% 100%,100% 100%,100% 100%,100% 100%)}}
+.hs-rail{display:flex;align-items:stretch;position:relative;isolation:isolate;padding:4px 7px 3px;color:var(--black)}
+.hs-rail:before{content:"";position:absolute;inset:0;clip-path:polygon(0 13%,100% 0,100% 100%,0 100%);background:var(--white);z-index:-1}
+.hs-rail button{font:17px hm-hei,sans-serif;flex:1;position:relative;isolation:isolate}
+.hs-rail button.on,.hs-rail button:active{color:white}
+.hs-rail button.on:before,.hs-rail button:active:before{content:"";position:absolute;inset:-5px -1px -3px;background:var(--red);z-index:-1;clip-path:polygon(14% 0,100% 5%,85% 100%,0 95%);transform:skew(-6deg)}
+.hs-rail .x:after{content:"";position:absolute;left:0;top:20%;bottom:20%;width:1px;background:#928e8b;transform:skew(-10deg)}
+
+/* 斜向断开的色环，前景色样和读数与色环共用切口。 */
+.hs-burst{width:264px;height:200px;position:relative;margin:0 auto}
+.hs-burst .tip{position:absolute;inset:0;pointer-events:none;z-index:1}
+.hs-burst .core{position:absolute;inset:49px 22px;pointer-events:none;display:grid;place-items:center;isolation:isolate}
+.hs-burst .core:before,.hs-burst .core:after{content:"";position:absolute;inset:0;background:var(--white);clip-path:polygon(0 92%,25% 58%,58% 1%,74% 19%,100% 8%,74% 42%,42% 99%,26% 81%);z-index:-2}
+.hs-burst .core:after{inset:5px 11px;background:var(--swatch);z-index:-1}
+.hs-burst b{color:var(--white);font:16px/1 hm-anton;letter-spacing:1px;padding:7px 17px 8px 19px;background:var(--black);transform:rotate(-17deg) skew(-8deg);clip-path:polygon(4% 0,100% 6%,91% 100%,0 92%)}
+.hs-burst b:before{content:"#"}
+.hs-burst .core:before{pointer-events:auto;touch-action:none}
+.hs-shards{display:grid;grid-template-columns:1.23fr 1fr 1fr 1fr .86fr;gap:3px;margin:6px 15px 0 18px;transform:skewX(-10deg) rotate(-2deg)}
+.hs-shards button:nth-child(5n + 1){transform:translateY(-10px) skewY(-5deg)}
+.hs-shards button:nth-child(5n + 2){transform:translateY(-4px)}
+.hs-shards button:nth-child(5n + 3){transform:translateY(3px)}
+.hs-shards button:nth-child(5n + 4){transform:translateY(-5px) skewY(-7deg)}
+.hs-shards button:nth-child(5n){transform:translateY(-17px) skewY(-7deg)}
+.hs-shards button{height:23px;box-shadow:inset 0 0 0 1px #ffffff38}
+.hs-shards button.on,.hs-shards button:active{box-shadow:inset 0 0 0 2px white,inset 0 0 0 4px var(--black)}
+
+/* 主滑条保持连续，下面三条用分节刻度。只倾斜绘制层。 */
+.brush{display:grid;grid-template-rows:89px 75px 61px 1fr;padding:4px 17px 9px;gap:2px}
+.hs-stair{display:grid;grid-template-rows:28px minmax(31px,1fr)}
+.hs-stair .t{display:flex;justify-content:space-between;align-items:baseline;font-size:16px}
+.hs-stair b{font:24px/1 hm-anton}
+.hs-stair b:after{content:attr(data-unit);color:var(--muted);font-size:12px;margin-left:4px}
+.bars{display:flex;align-items:end;gap:3px;padding:0 4px 7px;position:relative}
+.bars i{flex:1;transform:skew(-21deg);background:#39383e;clip-path:polygon(0 12%,100% 0,100% 86%,0 100%)}
+.bars i.on{background:var(--white)}
+.bars i.edge,.bars[data-busy] i.on{background:var(--red)}
+.bars i.edge{scale:1 1.25;clip-path:polygon(0 0,100% 0,100% 67%,0 100%)}
+/* 浓度用整条明暗面积，流量看尖齿高度，防抖看分块。 */
+.hs-stair:nth-child(2){grid-template-rows:34px 1fr;margin:0 2px}
+.hs-stair:nth-child(2) .t{font-size:19px;align-items:center;transform:rotate(-2deg)}
+.hs-stair:nth-child(2) .t span{padding:1px 13px 3px 8px;clip-path:polygon(8% 6%,100% 0,87% 100%,0 91%);background:var(--white);color:var(--black)}
+.hs-stair:nth-child(2) b{font-size:29px}
+.hs-stair:nth-child(2) .bars i{display:none}
+.hs-stair:nth-child(2) .bars:before,.hs-stair:nth-child(2) .bars:after{content:"";position:absolute;inset:6px 0 11px;background:#444349;clip-path:polygon(3% 38%,100% 0,92% 33%,97% 26%,87% 74%,0 100%,10% 61%,3% 80%)}
+.hs-stair:nth-child(2) .bars:after{background:var(--white);clip-path:polygon(3% 38%,100% 0,92% 33%,97% 26%,87% 74%,0 100%,10% 61%,3% 80%);background:linear-gradient(120deg,var(--white) 0 calc(var(--fill) - 4%),var(--red) 0 var(--fill),transparent 0)}
+.hs-stair:nth-child(3){margin-left:8px}
+.hs-stair:nth-child(3) .bars{gap:1px}
+.hs-stair:nth-child(3) .bars i{clip-path:polygon(100% 0,68% 92%,0 100%);transform:skew(-17deg)}
+.hs-stair:nth-child(3) .bars i.edge{scale:1.3 1.3}
+.hs-stair:nth-child(4){margin-left:23px;grid-template-rows:26px 1fr}
+.hs-stair:nth-child(4) .bars{align-items:center;padding:0 1px 5px;gap:4px}
+.hs-stair:nth-child(4) .bars i{height:13px!important;transform:none;clip-path:polygon(0 10%,100% 0,86% 91%,7% 100%)}
+.hs-stair:nth-child(4) .bars i:nth-child(even){transform:translateY(-2px) rotate(6deg)}
+.hs-stair:nth-child(4) .bars i.edge{scale:1.14 1.45;transform:rotate(-10deg);background:var(--red)}
+.hs-stair:first-child{position:relative;isolation:isolate;grid-template-rows:53px 1fr}
+.hs-stair:first-child:before{content:"";position:absolute;inset:-3px -17px 5px;z-index:-1;clip-path:polygon(0 13%,100% 0,100% 78%,70% 89%,88% 88%,0 100%);background:var(--red)}
+.hs-stair:first-child .t{justify-content:flex-start;align-items:center;gap:14px;font-size:26px;transform:rotate(-4deg) skew(-6deg);padding:6px 0 0 5px}
+.hs-stair:first-child b{font-size:42px;background:var(--black);padding:2px 14px 4px 10px;clip-path:polygon(0 0,100% 6%,96% 93%,2% 100%)}
+.hs-stair:first-child b:after{color:var(--white);font-size:16px}
+.hs-stair:first-child .bars i{display:none}
+.hs-stair:first-child .bars:before,.hs-stair:first-child .bars:after{content:"";position:absolute;inset:4px 0 11px;background:#710617;clip-path:polygon(0 45%,100% 0,93% 50%,97% 44%,92% 75%,0 100%)}
+.hs-stair:first-child .bars:after{background:var(--white);width:var(--fill);clip-path:polygon(0 43%,100% 0,88% 55%,94% 50%,84% 83%,0 100%)}
+.hs-stair:first-child .bars[data-busy]:after{background:var(--black)}
+
+/* 每张纸向相邻行伸出一角。点击行与眼睛仍按同一列对齐。 */
+.layer{display:flex;flex-direction:column;overflow:hidden}
+.hs-stack{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 8px}
+.hs-stack .card{--skew:-2deg;--offset:9px;display:flex;align-items:center;height:25%;min-height:48px;gap:12px;padding-left:var(--offset);isolation:isolate;position:relative}
+.hs-stack .card:nth-child(even){--skew:2.5deg;--offset:39px}
+.hs-stack .card:nth-child(4n+3){--offset:12px;--skew:-4deg}
+.hs-stack .card:nth-child(4n){--offset:51px;--skew:1.5deg}
+.hs-stack .card:before,.hs-stack .card:after{content:"";position:absolute;inset:4px 0 4px calc(var(--offset) - 9px);z-index:-1;clip-path:polygon(0 3%,100% 0,95% 94%,6% 100%);background:#252429;transform:rotate(var(--skew));pointer-events:none}
+.hs-stack .card:nth-child(even):before{clip-path:polygon(4% 0,100% 6%,96% 89%,0 100%);background:#19181c}
+.hs-stack .card:nth-child(4n+3):before{clip-path:polygon(0 0,95% 6%,99% 94%,30% 87%,37% 100%,6% 89%);background:#303035}
+.hs-stack .card:nth-child(4n):before{clip-path:polygon(0 12%,88% 0,99% 83%,12% 100%);background:#1e1d21}
+.hs-stack .card:after{inset:2px 0 2px auto;width:60px;clip-path:polygon(24% 0,100% 7%,82% 90%,0 99%);background:#3c3b41}
+.hs-stack>div.card.on{--offset:8px;color:var(--black);font-weight:bold;z-index:1}
+.hs-stack>div.card.on:before{background:var(--white);inset:1px 0 0 -5px;clip-path:polygon(0 8%,100% 0,90% 83%,61% 92%,74% 86%,1% 100%)}
+.hs-stack .card.on:after,.hs-stack .card:has(button:active):after{background:var(--red);clip-path:polygon(37% 3%,100% 0,90% 91%,0 100%,17% 53%,1% 67%);inset:0 -1px 0 auto;width:67px}
+.hs-stack .card.on button{color:var(--white)}
+.hs-stack .card.on.off button:after{background:var(--black)}
+.hs-stack .card .un{transform:rotate(var(--skew));margin-right:5px}
+.hs-stack .card.on .un{font-size:18px;margin-right:14px}
+
+.hs-stack canvas{transform:rotate(calc(var(--skew) * -2));outline:2px solid var(--black);width:34px;height:34px;object-fit:contain;background:repeating-conic-gradient(#ccc 0 25%,#eee 0 50%) 0 0 / 12px 12px}
+.hs-stack .un{font-size:15px;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.hs-stack button{align-self:stretch;width:54px;position:relative}
+.hs-stack .mark{width:23px;height:23px}
+.hs-stack .off span,.hs-stack .off canvas{opacity:.52}
+.hs-stack .off button:after{content:"";position:absolute;left:14px;top:48%;width:26px;height:3px;transform:rotate(-48deg);background:var(--red)}
+.hs-foot{display:flex;justify-content:center;gap:5px;flex:none;margin:10px 15px 14px}
+.hs-foot button{background:#302f34;font-size:16px;flex:1;height:44px;display:flex;gap:6px;justify-content:center;align-items:center;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+.layer .hs-foot{align-items:center}
+.hs-foot [data-n]{flex:2.25;font-size:21px;background:var(--red);color:var(--white);transform:rotate(-3deg);clip-path:polygon(2% 0,100% 5%,88% 88%,61% 99%,66% 91%,0 100%)}
+.hs-foot [data-d]{font-size:15px;background:none;color:#cecdcf;transform:rotate(3deg)}
+.hs-foot [data-n] .mark{width:25px;color:var(--black);background:var(--white);padding:4px;transform:rotate(7deg)}
+.hs-foot button:active,.hs-foot button.on{background:var(--red)}
+.hs-foot [data-n]:active{background:var(--white);color:var(--black)}
+
+/* 视角。刻盘转动，读数保持水平。 */
+.hs-angle{height:180px;position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;isolation:isolate}
+.hs-angle:before{content:"";position:absolute;inset:0;pointer-events:none}
+.hs-angle:before{z-index:-2;background:var(--red);clip-path:polygon(0 75%,38% 57%,0 65%,0 59%,100% 7%,100% 20%,77% 31%,100% 26%,100% 36%,0 94%)}
+.dial{position:absolute;inset:0;z-index:-1}
+
+.hs-angle b{font:62px/1 hm-anton;transform:rotate(-10deg) skew(-7deg);letter-spacing:-1px;position:relative;isolation:isolate;color:var(--white);padding:2px 12px 4px 8px;--cut:polygon(0 70%,64% 39%,47% 54%,100% 26%,91% 100%,4% 94%)}
+.hs-angle b.long{font-size:52px}
+.hs-angle b.negative{--cut:polygon(0 83%,20% 78%,69% 40%,51% 55%,100% 26%,93% 100%,4% 94%)}
+.hs-angle b:before,.hs-angle b:after{position:absolute;inset:0;clip-path:var(--cut)}
+.hs-angle b:before{content:"";background:var(--white);z-index:-1}
+.hs-angle b:after{content:attr(data-glyph);color:var(--black);padding:inherit;transform:translateX(1px)}
+.hs-angle span{margin-left:34px;font-size:13px;color:var(--white);padding:2px 8px 4px;transform:rotate(-5deg) skew(-7deg);background:var(--red)}
+.hs-angle .zero{position:absolute;left:111px;top:0;width:20px;height:22px;clip-path:polygon(0 0,100% 0,50% 100%);background:var(--red)}
+.hs-grid{display:grid;position:relative;grid-template-columns:1fr 1fr;gap:4px;margin:7px 16px 0}
+.hs-grid button{clip-path:polygon(6% 0,100% 4%,94% 95%,0 100%);background:#2a292e;font-size:16px;height:46px;display:flex;align-items:center;justify-content:center;gap:8px}
+.hs-grid button:nth-child(1){margin-right:32px;margin-top:2px;height:41px;font-size:15px;transform:rotate(-3deg)}
+.hs-grid button:nth-child(2){margin-left:32px;height:41px;font-size:15px;transform:rotate(4deg)}
+.hs-grid button:nth-child(2) .mark{order:1}
+.hs-grid .mark{width:17px}
+.read-zoom{position:absolute;top:0;height:46px;display:grid;place-items:center;left:36%;right:36%;color:var(--white);background:var(--black);font:18px hm-anton;transform:skew(-7deg);pointer-events:none}
+.hs-grid button:nth-child(3){margin-right:-31px;padding-right:9px;font-size:21px;transform:rotate(-4deg);clip-path:polygon(4% 8%,100% 0,87% 100%,0 94%);background:var(--white);color:var(--black)}
+.hs-grid button:nth-child(4){margin-left:25px;background:#212025;color:#dedde1;font-size:15px;clip-path:polygon(12% 0,100% 8%,96% 93%,0 100%)}
+.hs-grid button.on,.hs-grid button:active{background:var(--red);color:var(--white)}
+.hs-grid button.on .mark{background:var(--black);width:27px;height:27px;padding:4px;transform:rotate(-6deg)}
+
+/* 快捷操作按用途分组。 */
+.hs-keys{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:46px 107px 61px 59px;gap:3px;height:100%;padding:6px 12px 9px}
+.hs-keys button{display:flex;position:relative;isolation:isolate;align-items:center;justify-content:center;gap:9px;font-size:16px;--paper:#27262b}
+.hs-keys button:before,.hs-keys button:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+.hs-keys button:before{background:var(--paper);clip-path:polygon(6% 0,100% 4%,94% 97%,0 100%)}
+.hs-keys b{font-weight:400;transform:skew(-7deg)}
+.hs-keys .k0:before,.hs-keys .k1:before{background:#242327;clip-path:polygon(0 7%,100% 0,90% 81%,4% 100%)}
+.hs-keys .k1:before{clip-path:polygon(8% 10%,100% 1%,98% 84%,0 97%)}
+.hs-keys .k0{font-size:19px}
+.hs-keys .k0:before{right:-8px}
+.hs-keys .k2,.hs-keys .k3{grid-column:1/3}
+.hs-keys .k2{--paper:var(--white);color:var(--black);font-size:42px;gap:15px;padding-right:22px}
+.hs-keys .k2:before{inset:1px -12px -7px;clip-path:polygon(0 18%,62% 6%,49% 12%,100% 0,93% 76%,70% 80%,89% 82%,0 100%)}
+.hs-keys .k2 .mark{width:86px;height:86px;transform:rotate(12deg) translateY(3px)}
+.hs-keys .k2 b{transform:rotate(-9deg) skew(-9deg);letter-spacing:-3px}
+.hs-keys .k2:after{background:var(--dot) 0 0/4px 4px;clip-path:polygon(80% 80%,100% 32%,96% 77%)}
+.hs-keys .k3{--paper:#e1dfdf;color:var(--black);font-size:22px;gap:14px;justify-content:flex-end;padding-right:40px}
+.hs-keys .k3:before{inset:-12px -9px -4px -4px;clip-path:polygon(2% 38%,71% 17%,55% 26%,98% 6%,91% 83%,53% 92%,61% 83%,9% 100%)}
+.hs-keys .k3 .mark{width:38px;height:38px;transform:rotate(8deg)}
+.hs-keys .k3 b{transform:rotate(-4deg) skew(-9deg)}
+.hs-keys .k4{margin-right:31px;font-size:14px}
+.hs-keys .k4:before{clip-path:polygon(3% 8%,100% 0,81% 94%,0 100%)}
+.hs-keys .k5{margin-left:-43px;font-size:20px;gap:6px}
+.hs-keys .k5:before{inset:-5px -6px 0 0;clip-path:polygon(14% 11%,100% 0,93% 96%,0 91%)}
+.hs-keys .k4 .mark{width:21px;height:21px}
+.hs-keys .k5 .mark{width:33px;height:33px}
+.hs-keys button.on,.hs-keys button:active{--paper:var(--red);color:var(--white)}
+.hs-keys button:active:before{background:var(--red)}
+.hs-keys .on b{background:var(--black);padding:1px 8px 3px;transform:rotate(-6deg) skew(-7deg)}
+.hs-keys .k2.on b{font-size:36px}
+.hs-keys button:active .mark{scale:1.15}
+
+/* 期限。切开的表盘显示剩余比例，时间为主，预设为次。 */
+.time{display:flex;flex-direction:column;justify-content:space-between}
+.hs-count{position:relative;display:grid;place-items:center;flex:1;isolation:isolate}
+.ring{position:absolute;width:191px;height:195px;z-index:-1}
+.ring:before,.ring:after{content:"";position:absolute;inset:0;border-radius:50%;-webkit-mask:radial-gradient(closest-side,transparent 71%,#000 72%)}
+.ring:before{transform:translate(23px,0);clip-path:polygon(0 56%,22% 8%,57% 0,52% 8%,100% 0,100% 30%,81% 36%,91% 24%,66% 35%,68% 31%,0 60%);background:conic-gradient(from 297deg,var(--red) var(--upper),var(--line) 0 118deg,transparent 0)}
+.ring:after{transform:translate(-22px,0);clip-path:polygon(0 66%,32% 50%,97% 41%,85% 66%,100% 56%,80% 92%,47% 100%,49% 93%,0 100%);background:conic-gradient(from 108deg,var(--red) var(--lower),var(--line) 0 118deg,transparent 0)}
+.hs-count b{display:flex;align-items:center;justify-content:center;font:79px/1.05 hm-anton;letter-spacing:1px;padding:4px 10px;width:100%;transform:rotate(-11deg);isolation:isolate}
+.hs-count b:after{content:"";position:absolute;inset:0;pointer-events:none;clip-path:polygon(0 85%,36% 58%,25% 71%,44% 63%,0 97%);background:var(--red)}
+.hs-count b:before{content:"";position:absolute;inset:8px 0;z-index:-1;background:var(--black);clip-path:polygon(0 7%,100% 0,94% 77%,100% 73%,84% 95%,0 94%)}
+.hs-count i{font-style:normal;transform:skew(-6deg);padding:0 9px 3px}
+.hs-count i:first-child{background:var(--white);color:var(--black);transform:rotate(-4deg) translateY(3px)}
+.hs-count i:last-child{transform:rotate(11deg) translateY(-2px);-webkit-text-stroke:6px var(--black);paint-order:stroke fill}
+.hs-count:before{content:"";position:absolute;inset:0;background:var(--dot) 0 0/4px 4px;z-index:-2}
+.hs-count em{font:700 60px/1 sans-serif;color:var(--red);padding:0 3px 11px}
+.time .hs-foot{gap:2px;margin:9px 11px 16px}
+.time .hs-foot button{font-size:13px;gap:3px;position:relative;isolation:isolate;clip-path:none;background:none}
+.time .hs-foot button:before{content:"";position:absolute;inset:-3px -4px -4px -3px;clip-path:polygon(0 15%,100% 0,84% 87%,2% 100%);background:#27262b;z-index:-1}
+.time .hs-foot button:nth-child(2):before{inset:-9px -7px -5px -3px;clip-path:polygon(12% 8%,100% 0,85% 97%,0 84%);background:var(--white)}
+.time .hs-foot button:nth-child(2){flex:1.48;color:var(--black);font-size:16px}
+.time .hs-foot button:nth-child(2) strong{font-size:34px}
+.time .hs-foot button:nth-child(2).on{color:white}
+.time .hs-foot button:nth-child(3):before{clip-path:polygon(14% 13%,100% 0,81% 82%,0 90%)}
+.hs-foot strong{font:21px/1 hm-anton;transform:rotate(-6deg)}
+.time .hs-foot button:last-child{font-size:20px;flex:.8;color:var(--black);margin-left:6px}
+.time .hs-foot button:last-child:before{background:var(--white);clip-path:polygon(17% 0,100% 6%,93% 99%,0 88%)}
+.time .hs-foot button:disabled{opacity:.58;cursor:default}
+.time .hs-foot button.on:before,.time .hs-foot button:enabled:active:before{background:var(--red)}
+
+/* 换阵。首位移到末尾，其余条目向前一位。 */
+.hs-view.editing{grid-template-rows:64px 35px minmax(0,1fr)}
+.hs-note{font-size:13px;margin:7px auto;color:#cbc9c5}
+.hs-roster{display:grid;grid-template-rows:repeat(6,minmax(42px,1fr));padding:0 16px 14px;overflow:auto}
+.hs-roster>div{--tilt:-2deg;--indent:12px;display:flex;align-items:stretch;position:relative;isolation:isolate}
+.hs-roster>div:nth-child(2){--tilt:3deg;--indent:53px}
+.hs-roster>div:nth-child(3){--tilt:-4deg;--indent:12px}
+.hs-roster>div:nth-child(4){--tilt:2.5deg;--indent:66px}
+.hs-roster>div:nth-child(5){--tilt:-4deg;--indent:20px}
+.hs-roster>div:nth-child(6){--tilt:1deg;--indent:49px}
+.hs-roster>div:before{content:"";position:absolute;pointer-events:none;inset:3px 5px 3px calc(var(--indent) - 15px);z-index:-1;background:#242328;clip-path:polygon(0 6%,100% 0,96% 88%,4% 100%);transform:rotate(var(--tilt))}
+.hs-roster>div:nth-child(even):before{clip-path:polygon(6% 8%,92% 0,100% 95%,0 88%)}
+.hs-roster>div:nth-child(3):before{clip-path:polygon(0 7%,91% 0,99% 95%,35% 82%,42% 97%,6% 99%)}
+.hs-roster>div:nth-child(5):before{clip-path:polygon(0 0,99% 5%,94% 100%,7% 81%)}
+.hs-roster .n{flex:1;display:flex;align-items:center;gap:14px;padding-left:var(--indent);font-size:18px;transform:rotate(var(--tilt)) skew(-6deg)}
+.hs-roster .u{width:46px;color:#c1bfc4}
+.hs-roster .u .mark{width:17px;height:17px}
+.hs-roster .core:before{background:var(--white);right:37px;top:3px;bottom:3px}
+.hs-roster .core .n{color:var(--black);font-size:20px}
+.hs-roster .core .u{color:var(--white)}
+.hs-roster .core .u .mark{width:21px;height:21px}
+.hs-roster>div.first{--indent:12px;z-index:1}
+.hs-roster>div.first:before{background:var(--red);clip-path:polygon(0 11%,79% 1%,65% 8%,100% 0,96% 84%,3% 100%);inset:0 -8px}
+.hs-roster .first .n{font-size:25px;isolation:isolate}
+.hs-roster .first .n:before{content:"";position:absolute;inset:1px 21% 2px 21%;background:var(--black);clip-path:polygon(4% 9%,100% 0,59% 44%,87% 34%,65% 91%,0 100%);z-index:-1}
+.hs-roster em{font-style:normal;display:inline-block;position:relative}
+.hs-roster .first .k0{font-size:27px;transform:rotate(-8deg)}
+.hs-roster .first .k0:after{clip-path:polygon(0 65%,100% 29%,100% 46%,64% 48%,0 79%)}
+.hs-roster .first .k1{font-size:22px;transform:rotate(6deg);padding:0 3px 1px;background:var(--white);color:var(--black)}
+.hs-roster .core .k1{font-size:.86em;transform:rotate(6deg)}
+.hs-roster .first .u{color:var(--black)}
+.hs-roster .first .u .mark{width:24px;height:24px}
+.hs-roster>div:first-child .u .mark{transform:rotate(180deg)}
+.hs-roster .out .n{color:#9b9a9d;text-decoration:line-through 3px var(--red)}
+.hs-roster .out .u{color:#87868a}
+.hs-roster button:active{color:var(--red)}
+.hs-roster .first button:active{color:var(--white);scale:.92}
+
+/* 标题的上缘被窗口压住，断开的笔画在黑纸上反红。 */
+.hs-title h1{font-size:62px;transform:translate(6px,-5px) rotate(-6deg) skew(-9deg);pointer-events:none}
+.hs-title .k0:after{clip-path:var(--bite);background:var(--black);transform:translate(4px,-2px)}
+.hs-title .k1{font-size:.63em;transform:translate(-7px,6px) rotate(15deg);padding:5px 9px 8px;clip-path:var(--rip)}
+.heist:before{inset:-4% -10% 80% -12%;transform:rotate(-10deg);clip-path:polygon(0 80%,55% 47%,47% 53%,75% 20%,64% 26%,98% 0,100% 100%,70% 79%,76% 74%,42% 84%,55% 68%,32% 85%,34% 78%,0 96%)}
+.heist:after{clip-path:polygon(0 11%,88% 0,61% 17%,54% 11%,0 17%)}
+.hs-burst b{transform:rotate(-19deg) skew(-8deg);clip-path:var(--tear);padding:10px 19px 10px 21px}
+.hs-stair:first-child:before{inset:-8px -27px 2px;clip-path:var(--tear)}
+.hs-stair:first-child .t span{font-size:35px;letter-spacing:-3px;transform:rotate(-5deg) translate(-7px,2px);-webkit-text-stroke:5px black;paint-order:stroke fill}
+.hs-stair:first-child b{font-size:46px;transform:rotate(5deg)}
+.hs-stair:nth-child(2){margin:0 31px 0 0}
+.hs-stair:nth-child(2) .t{transform:rotate(3deg);justify-content:flex-start;gap:10px}
+.hs-stair:nth-child(2) .bars{transform:rotate(2deg)}
+.hs-stair:nth-child(3){margin-left:53px}
+.hs-stair:nth-child(3) .t{flex-direction:row-reverse;align-items:center;transform:rotate(-5deg)}
+.hs-stair:nth-child(4){margin:0 33px 0 0}
+.hs-stair:nth-child(4) .t{justify-content:flex-start;gap:18px;color:#ccc}
+.hs-stair:nth-child(4) .bars i{clip-path:var(--rip)}
+/* 图层目录沿折线排布，眼睛跟随各自纸条的末端。 */
+.hs-stack .card{height:56px}
+.hs-stack .card:nth-child(4n+1){--skew:-4deg;margin-right:8px}
+.hs-stack .card:nth-child(4n+2){--skew:5deg;--offset:63px;height:62px}
+.hs-stack .card:nth-child(4n+3){--skew:-6deg;--offset:8px;margin-right:44px;height:55px}
+.hs-stack .card:nth-child(4n){--skew:2deg;--offset:51px;height:54px;margin-right:10px}
+.hs-stack .card:nth-child(odd):before{clip-path:var(--tear);inset:-4px 0 -4px calc(var(--offset) - 10px)}
+.hs-stack .card:nth-child(even):before{clip-path:var(--rip)}
+.hs-stack .card:not(.on):after{clip-path:var(--tear);background:#343338}
+.hs-stack .card:not(.on) canvas{width:29px;height:29px;opacity:.73}
+.hs-stack .card.off canvas{opacity:.35}
+.hs-stack>div.card.on{height:68px;margin-right:0;--skew:-3deg}
+.hs-stack>div.card.on:before{clip-path:var(--tear);inset:-2px -7px -6px -10px}
+.hs-stack .card.on .un{font-size:21px;letter-spacing:-1px}
+.hs-stack .card.on canvas{width:43px;height:43px}
+.hs-stack .card.on:after{clip-path:var(--rip)}
+.hs-foot [data-n]{clip-path:var(--tear);height:49px}
+.hs-foot [data-d]{color:#aaa}
+.hs-angle:before{clip-path:polygon(0 67%,23% 58%,12% 57%,100% 4%,87% 19%,99% 13%,89% 28%,100% 22%,100% 39%,66% 39%,70% 34%,0 99%,16% 83%,0 90%)}
+.hs-angle span{clip-path:var(--tear);padding:5px 13px 6px}
+.hs-count i:first-child{clip-path:polygon(0 0,87% 0,83% 8%,100% 0,97% 69%,100% 65%,100% 99%,68% 96%,72% 93%,39% 100%,41% 94%,0 100%,5% 76%,0 82%)}
+.hs-count b:after{clip-path:polygon(0 82%,21% 70%,17% 76%,37% 58%,30% 67%,47% 59%,25% 74%,28% 70%,0 99%)}
+.time .hs-foot button:nth-child(2):before{clip-path:var(--tear)}
+/* 快捷工具以笔尖为切口，分成左右两块。 */
+.hs-keys{grid-template-columns:56% 44%;grid-template-rows:45px 88px 67px 69px;gap:1px;padding:7px 8px 8px}
+.hs-keys .k0:before{clip-path:var(--rip)}
+.hs-keys .k1:before{clip-path:var(--tear)}
+.hs-keys .k2{grid-area:2/1/4/2;flex-direction:column;padding:0;gap:0}
+.hs-keys .k2:before{inset:-11px -13px -13px -35px;clip-path:var(--tear)}
+.hs-keys .k2 .mark{width:130px;height:130px;position:absolute;left:-30px;top:-8px;transform:rotate(17deg)}
+.hs-keys .k2 b,.hs-keys .k2.on b{position:absolute;right:1px;bottom:9px;background:var(--black);color:white;font-size:39px;transform:rotate(-13deg) skew(-9deg);padding:0 8px 4px 5px}
+.hs-keys .k2 b:after{content:"";position:absolute;inset:0;background:var(--red);clip-path:polygon(0 72%,67% 42%,55% 53%,100% 32%,0 82%)}
+.hs-keys .k3{grid-area:2/2;flex-direction:column;gap:0;padding:0 8px 9px 0;font-size:20px}
+.hs-keys .k3:before{inset:-3px -11px -4px -6px;clip-path:var(--rip)}
+.hs-keys .k4{grid-area:3/2;margin:0 0 0 9px;transform:rotate(-7deg)}
+.hs-keys .k4:before{clip-path:var(--tear)}
+.hs-keys .k5{grid-area:4/1/5/3;margin:0 4px 0 31px;gap:12px;font-size:26px}
+.hs-keys .k5:before{clip-path:var(--tear);inset:-8px -22px -6px -19px}
+.hs-keys .k5 .mark{width:44px;height:44px;transform:rotate(13deg)}
+/* 换阵的排列从上到下，同一行内先左后右。 */
+.hs-roster{grid-template-columns:1fr 1fr;grid-template-rows:74px 73px 62px 57px;padding:4px 9px 8px;overflow:hidden}
+.hs-roster>div{min-width:0}
+.hs-roster>div:nth-child(n){--indent:9px}
+.hs-roster>div:nth-child(1){grid-column:1/3;margin-right:13px;--tilt:-6deg}
+.hs-roster>div:nth-child(2){--tilt:6deg;transform:translateY(-7px)}
+.hs-roster>div:nth-child(3){--tilt:-10deg;transform:translateY(5px)}
+.hs-roster>div:nth-child(4){grid-column:1/3;margin:0 39px 0 18px;--tilt:-5deg}
+.hs-roster>div:nth-child(5){--tilt:-8deg}
+.hs-roster>div:nth-child(6){--tilt:4deg}
+.hs-roster>div:nth-child(n):before{inset:1px -5px;clip-path:var(--tear)}
+.hs-roster>div:nth-child(even):before{clip-path:var(--rip)}
+.hs-roster .n{gap:5px;font-size:17px;white-space:nowrap}
+.hs-roster .u{width:38px}
+.hs-roster .core .u{color:black}
+.hs-roster .core .n{font-size:19px}
+.hs-roster .n .mark{width:20px}
+.hs-roster .first .n:before{inset:5% 0 0 16%;clip-path:var(--tear)}
+.hs-roster .first .k0{font-size:35px}
+.hs-roster .first .k1{font-size:25px}
+.hs-roster>div:first-child .n{gap:19px;padding-left:21px}
+.hs-roster>div:first-child .n .mark{width:36px}
+.hs-roster>div:first-child .k0{font-size:47px}
+.hs-roster>div:first-child .k1{font-size:31px}
+.hs-roster .first .n:has(.k0){padding-left:9px}
+.hs-roster>div:first-child.first .n{padding-left:19px}
+/* 主位被隐藏后，紧凑格仍留出独立的移动按钮。 */
+.hs-roster>div:not(:first-child).first .n{gap:3px;font-size:19px}
+.hs-roster>div:not(:first-child).first .k0{font-size:24px}
+.hs-roster>div:not(:first-child).first .k1{font-size:18px}
+.hs-roster>div:not(:first-child).first .n:before{inset:8px 0 8px 22px}
+.hs-roster>div:not(:first-child).first .n .mark{width:15px}
+.hs-roster .first .u{color:white}
+.hs-roster .first .u .mark{background:var(--black);padding:3px}
+.hs-roster .out .u{color:#d1cfd2}
+.hs-roster>div:first-child.out .k0{font-size:31px}
+.hs-roster>div:first-child.out .k1{font-size:22px}
+.hs-note{background:var(--black);position:relative;z-index:2;padding:2px 6px;margin:6px auto;font-size:12px}
+.hs-stair:nth-child(3) .t{justify-content:flex-start;gap:11px;padding-right:10px}
+.hs-stair:nth-child(2) .bars:before,.hs-stair:nth-child(2) .bars:after{top:0;bottom:12px}
+.hs-stair:nth-child(2) .bars{transform:rotate(-2deg)}
+.hs-stair:first-child .bars:after{clip-path:var(--tear)}
+.hs-stair:first-child .t span{position:relative}
+.hs-stair:first-child .t span:after{content:"";position:absolute;inset:0;clip-path:polygon(0 74%,75% 35%,65% 45%,100% 32%,0 82%);background:var(--red)}
+.hs-keys .k4.on b{padding-inline:4px}
+.hs-keys .k4.on{gap:3px}
+.hs-keys .k3.on b{font-size:18px}
+
+/* 流量和防抖各自保留独立横向滑动区。 */
+.brush{grid-template-columns:56% 44%;grid-template-rows:94px 73px 1fr;column-gap:0}
+.brush .hs-stair:nth-child(-n+2){grid-column:1/3}
+.brush .hs-stair:nth-child(3){margin:0 8px 0 -10px;grid-template-rows:48px 1fr}
+.brush .hs-stair:nth-child(3) .t{justify-content:center;transform:rotate(-9deg)}
+.brush .hs-stair:nth-child(3) b{font-size:32px}
+.brush .hs-stair:nth-child(3) .bars{gap:0;padding:0 8px 11px 9px}
+.brush .hs-stair:nth-child(3) .bars i{transform:skew(-21deg) scaleY(2.2);transform-origin:bottom;clip-path:polygon(85% 0,100% 80%,0 100%,18% 72%,0 80%)}
+.brush .hs-stair:nth-child(3) .bars i:nth-child(3n){transform:skew(-24deg) scaleY(1.25)}
+.brush .hs-stair:nth-child(3) .bars i:nth-child(5n){transform:translateY(-7px) skew(-22deg) scaleY(1.55)}
+.brush .hs-stair:nth-child(4){margin:17px -6px 0 0;grid-template-rows:43px 1fr}
+.brush .hs-stair:nth-child(4) .t{align-items:center;gap:6px;justify-content:center;transform:rotate(7deg)}
+.brush .hs-stair:nth-child(4) .bars{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:1fr 1fr;gap:3px;padding:0 3px 10px}
+.brush .hs-stair:nth-child(4) .bars i{height:18px!important;clip-path:var(--tear)}
+.brush .hs-stair:nth-child(4) .bars i:nth-child(even){transform:translateY(4px) rotate(14deg)}
+/* 非当前层交替露出缩略图或纸角。 */
+.hs-stack .card:not(.on):nth-child(4n+2){--offset:8px;--skew:7deg;margin-left:44px}
+.hs-stack .card:not(.on):nth-child(4n+2) canvas{order:1;transform:rotate(17deg) translateY(-5px);width:39px;height:39px}
+.hs-stack .card:not(.on):nth-child(4n+2) button{order:2}
+.hs-stack .card:not(.on):nth-child(4n+2):before{inset:1px 5px 0 -10px;background:#28272c}
+.hs-stack .card:not(.on):nth-child(4n+3){margin-left:-27px;margin-right:56px;--skew:-8deg;gap:6px}
+.hs-stack .card:not(.on):nth-child(4n+3) canvas{width:50px;height:43px;transform:rotate(-16deg)}
+.hs-stack .card:not(.on):nth-child(4n+3):before{background:#38363a;clip-path:var(--tear)}
+.hs-stack .card:not(.on):nth-child(4n){--offset:79px;--skew:-3deg;gap:6px}
+.hs-stack .card:not(.on):nth-child(4n):before{background:#1c1b1e;clip-path:polygon(0 9%,100% 24%,79% 91%,6% 65%,18% 56%,0 74%)}
+.hs-stack .card:not(.on):nth-child(4n) canvas{clip-path:polygon(0 0,100% 9%,76% 49%,99% 42%,88% 100%,0 59%)}
+.hs-stack .card:not(.on) .un{font-weight:700}
+.hs-stack .card:not(.on):nth-child(4n+3) .un{font-size:18px}
+.hs-stack .card:not(.on):nth-child(4n) .un{color:#bab9bc;font-size:13px}
+.hs-stack .card.on{margin-left:0}
+.hs-shards button:nth-child(3n){clip-path:var(--tear)}
+.hs-shards button:nth-child(3n+1){clip-path:var(--rip)}
+.hs-grid button:nth-child(1){transform:translate(-8px,-6px) rotate(-10deg);clip-path:var(--tear)}
+.hs-grid button:nth-child(2){transform:translate(6px,4px) rotate(7deg);clip-path:var(--rip)}
+.hs-grid button:nth-child(3){transform:translate(-5px,-3px) rotate(-7deg);clip-path:var(--tear)}
+.hs-grid button:nth-child(4){background:none;transform:rotate(5deg)}
+.time .hs-foot button:not(.on):nth-child(1):before{clip-path:var(--rip);background:#201f23}
+.time .hs-foot button:not(.on):nth-child(3):before{clip-path:var(--tear);background:#1e1d22}
+.time .hs-foot button:not(.on):nth-child(3){color:#bcbac0;transform:rotate(10deg)}
+.hs-keys .k3{transform:rotate(7deg)}
+.hs-keys .k4{transform:translate(-6px,2px) rotate(-12deg)}
+.hs-roster .first .k0:after{clip-path:var(--bite);background:var(--black)}
+
+/* 每个标题的两张字片同时被实色撕开。 */
+.hs-title .k0:after{background:var(--red);color:var(--black);clip-path:polygon(0 58%,45% 46%,34% 53%,100% 25%,100% 40%,50% 61%,65% 50%,0 78%)}
+.hs-title .k1:after{content:"";position:absolute;inset:0;background:var(--red);clip-path:polygon(0 72%,62% 43%,52% 54%,100% 39%,100% 51%,51% 60%,60% 53%,0 82%)}
+.hs-burst .core:before,.hs-burst .core:after{clip-path:polygon(0 98%,15% 70%,29% 57%,56% 0,71% 22%,100% 2%,88% 32%,80% 30%,68% 49%,41% 100%,28% 82%)}
+.hs-burst b{font-size:18px;transform:translate(-6px,1px) rotate(-22deg) skew(-7deg);clip-path:var(--rip)}
+.hs-burst b:after{content:attr(data-code);position:absolute;inset:0;display:grid;place-items:center;clip-path:polygon(0 76%,100% 28%,100% 100%,0 100%);background:var(--white);color:var(--black)}
+.hs-shards{grid-template-columns:1.15fr .8fr 1.13fr .9fr .88fr;gap:2px}
+.hs-shards button:nth-child(5n+1){transform:translate(-3px,-15px) rotate(-9deg)}
+.hs-shards button:nth-child(5n+2){transform:translateY(-6px) rotate(6deg)}
+.hs-shards button:nth-child(5n+3){transform:translateY(5px) skew(-5deg)}
+.hs-shards button:nth-child(5n+4){transform:translateY(-3px) rotate(-8deg)}
+.hs-shards button:nth-child(5n){transform:translateY(-22px) rotate(8deg)}
+.hs-shards button:nth-child(6n){clip-path:polygon(0 3%,78% 5%,62% 18%,100% 1%,94% 90%,18% 100%,31% 72%,0 79%)}
+
+/* 破碎的流量波峰与低位防抖簇。 */
+.brush .hs-stair:nth-child(3){transform:translateY(-7px)}
+.brush .hs-stair:nth-child(3) .bars i{clip-path:polygon(90% 0,99% 37%,57% 48%,99% 46%,84% 86%,0 100%,9% 75%,42% 59%,8% 60%)}
+.brush .hs-stair:nth-child(3) .bars i:nth-child(4n){transform:translateY(-22px) skew(-25deg) scaleY(.65)}
+.brush .hs-stair:nth-child(3) .bars i:nth-child(6n+2){transform:translateY(4px) skew(-19deg) scaleY(.55)}
+.brush .hs-stair:nth-child(3) .bars i:nth-child(5n+3){clip-path:polygon(0 34%,100% 0,100% 32%,0 48%,0 68%,100% 53%,84% 98%,0 98%)}
+.brush .hs-stair:nth-child(3) .bars i.on:nth-child(odd){background:var(--red)}
+.brush .hs-stair:nth-child(4){margin-top:26px;grid-template-rows:33px 1fr}
+.brush .hs-stair:nth-child(4) .bars{transform:rotate(7deg)}
+.brush .hs-stair:nth-child(4) .bars i:nth-child(3n){transform:translateY(-4px) rotate(-15deg);clip-path:var(--rip)}
+/* 图层的视觉基线独立于触控行，滚动时不会换序。 */
+.hs-stack .card:nth-child(n){--skew:var(--angle);height:60px}
+.hs-stack .card:nth-child(4n+2):not(.on){height:52px;margin-left:64px;--offset:4px;gap:5px}
+.hs-stack .card:nth-child(4n+2):not(.on) .un{font-size:13px;transform:translateY(6px) rotate(var(--angle))}
+.hs-stack .card:nth-child(4n+2):not(.on) canvas{clip-path:polygon(0 3%,100% 0,64% 27%,76% 32%,0 74%);width:30px;height:36px}
+.hs-stack .card:nth-child(4n+3):not(.on){height:70px;margin-right:64px;transform:translateY(-6px)}
+.hs-stack .card:nth-child(4n+3):not(.on) .un{transform:translateY(-3px) rotate(var(--angle))}
+.hs-stack .card:nth-child(4n):not(.on){height:49px;transform:translateY(-4px);--offset:67px}
+.hs-stack .card:nth-child(4n):not(.on) .un{font-size:12px;transform:translateY(-5px) rotate(var(--angle))}
+.hs-stack>div.card.on{height:71px}
+.hs-stack .card.on .un{font-size:22px}
+.layer .hs-foot{margin:6px 5px 13px}
+.layer .hs-foot [data-n]{font-size:23px;flex:3.1;transform:rotate(-5deg)}
+.layer .hs-foot [data-d]{font-size:13px;color:#b8b6bc;transform:translateY(7px) rotate(9deg)}
+/* 缩放、镜像和复位各有独立落点。 */
+.hs-grid{display:block;height:108px;margin:0 5px}
+.hs-grid button:nth-child(n){position:absolute;margin:0}
+.hs-grid button:nth-child(1){left:5px;top:0;width:93px;height:44px;transform:rotate(-12deg)}
+.hs-grid button:nth-child(2){right:3px;top:15px;width:82px;height:40px;transform:rotate(9deg);font-size:14px}
+.hs-grid .read-zoom{top:8px;left:37%;right:33%;transform:rotate(-7deg) skew(-7deg)}
+.hs-grid button:nth-child(3){left:-5px;bottom:2px;width:176px;height:59px;transform:rotate(-6deg);font-size:25px;clip-path:var(--tear)}
+.hs-grid button:nth-child(4){right:10px;bottom:4px;width:80px;height:41px;font-size:13px;transform:rotate(-9deg);color:#c0bdc2}
+.hs-grid button:nth-child(4) .mark{width:13px}
+/* 笔、橡皮、取色器与填充沿折线相接。 */
+.hs-keys .k3{transform:translate(7px,-5px) rotate(10deg)}
+.hs-keys .k3:before{clip-path:polygon(0 5%,100% 14%,92% 56%,100% 49%,94% 100%,16% 86%,22% 81%,0 89%)}
+.hs-keys .k4{transform:translate(-13px,-1px) rotate(-15deg)}
+.hs-keys .k4:before{clip-path:var(--rip)}
+.hs-keys .k5{margin:0 -5px 0 60px;transform:translateY(-6px) rotate(-5deg)}
+.hs-keys .k5:before{inset:-10px -11px -8px -28px;clip-path:var(--tear)}
+.hs-keys .k5:not(.on) .mark{width:24px}
+.hs-keys .k5:not(.on){font-size:17px}
+.time .hs-foot button:not(.on):nth-child(1){font-size:11px;transform:translateY(5px) rotate(-11deg);color:#b1afb4}
+.time .hs-foot button:not(.on):nth-child(1) strong{font-size:16px}
+.time .hs-foot button:not(.on):nth-child(1):before{clip-path:polygon(0 55%,100% 23%,85% 56%,38% 77%,50% 65%,0 84%)}
+.time .hs-foot button:not(.on):nth-child(3){transform:translateY(-8px) rotate(13deg)}
+.time .hs-foot button:not(.on):nth-child(3):before{clip-path:polygon(0 0,100% 22%,80% 45%,100% 43%,2% 69%)}
+.hs-roster>div:nth-child(2){--tilt:8deg;transform:translate(-5px,-11px)}
+.hs-roster>div:nth-child(3){--tilt:-8deg;transform:translate(2px,8px)}
+.hs-roster>div:nth-child(4){--tilt:-7deg;margin:0 65px 0 5px}
+.hs-roster>div:nth-child(5){--tilt:6deg;transform:translate(8px,2px)}
+.hs-roster>div:nth-child(6){--tilt:-8deg;transform:translate(3px,-7px)}
+.hs-roster .first .k0:after{background:var(--red);color:var(--black);clip-path:polygon(0 54%,100% 27%,81% 42%,100% 39%,100% 49%,0 75%)}
+.hs-roster .first .k1:after{content:"";position:absolute;inset:0;background:var(--red);clip-path:var(--bite)}
+.hs-burst b{font-size:0;width:124px;height:40px}
+.hs-burst b:before,.hs-burst b:after{content:attr(data-code);position:absolute;inset:0;display:grid;place-items:center;font:18px/1 hm-anton;letter-spacing:1px}
