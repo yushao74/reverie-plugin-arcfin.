@@ -463,3 +463,5 @@
 .hs-roster .first .k1:after{content:"";position:absolute;inset:0;background:var(--red);clip-path:var(--bite)}
 .hs-burst b{font-size:0;width:124px;height:40px}
 .hs-burst b:before,.hs-burst b:after{content:attr(data-code);position:absolute;inset:0;display:grid;place-items:center;font:18px/1 hm-anton;letter-spacing:1px}
+
+.hs-stack[aria-busy="true"] .card,.hs-stack[aria-busy="true"] + .hs-foot button{pointer-events:none}

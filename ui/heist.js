@@ -122,7 +122,12 @@ HM.skins.heist = function (root, only) {
     },
     layer: function (b) {
       b.innerHTML = '<div class="hs-stack"></div><div class="hs-foot"><button data-n>' + H.mark("plus") + '再开一层</button><button data-d>分身</button></div>';
-      var st = b.firstChild;
+      var st = b.firstChild, frame;
+      function showThumbs() {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(function () { H.visibleThumbs(st); });
+      }
+      st.addEventListener("scroll", showThumbs, { passive: true });
       tap(b.querySelector("[data-n]"), H.layerNew); tap(b.querySelector("[data-d]"), H.layerDup);
       return function () {
         var scroll = st.scrollTop;
@@ -132,11 +137,13 @@ HM.skins.heist = function (root, only) {
             '<canvas></canvas><span class="un">' + H.esc(l.name) + '</span><button aria-label="' +
               (l.visible ? "藏" : "现") + '">' + H.mark("view") + '</button>');
           c.style.setProperty("--angle", [-6,5,-8,3,-4,7,-3,6][st.childElementCount % 8] + "deg");
-          H.thumb(l, c.querySelector("canvas"));
+          c.layer = l;
           tap(c.querySelector("button"), function () { H.layerEye(l); });
-          st.appendChild(tap(c, function () { H.layerActivate(l.index); }));
+          st.appendChild(tap(c, function () { H.layerActivate(l); }));
         });
         st.scrollTop = scroll;
+        st.setAttribute("aria-busy", !!S.layersBusy);
+        showThumbs();
       };
     },
     view: function (b) {
@@ -281,6 +288,9 @@ HM.skins.heist = function (root, only) {
   return {
     update: function (k) {
       if (k === "cfg") return render();
+      if (k === "layerBusy" && page === "layer") {
+        view.querySelector(".hs-stack").setAttribute("aria-busy", "true");
+      }
       if (refresh && DEP[page].indexOf(k) >= 0) refresh();
     }
   };

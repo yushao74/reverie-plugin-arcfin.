@@ -129,29 +129,140 @@
   H.redo = function () { return H.call("shortcut.run", { id: "redo" }); };
   H.tool = function (id) { H.call("tool.select", { tool: id }).then(function (r) { if (r) { S.tool = id; H.emit("tool"); } }); };
 
-  H.layerActivate = function (i) { H.call("layers.setActive", { index: i }).then(H.loadLayers); };
-  H.layerEye = function (l) { H.call("layers.setVisible", { index: l.index, visible: !l.visible }).then(H.loadLayers); };
-  H.layerNew = function () { H.call("layers.create", {}).then(H.loadLayers); };
-  H.layerDup = function () {
-    var c = S.layers.filter(function (l) { return l.current; })[0];
-    if (c) H.call("layers.duplicate", { index: c.index }).then(H.loadLayers);
-  };
-  var thumbs = {};
-  H.thumb = function (layer, canvas) {
-    function paint(t) {
-      canvas.width = t.width; canvas.height = t.height;
-      var raw = atob(t.data), img = canvas.getContext("2d").createImageData(t.width, t.height), d = img.data;
-      for (var i = 0; i < d.length; i += 4) {
-        var a = raw.charCodeAt(i + 3);
-        for (var c = 0; c < 3; c++) d[i + c] = a ? Math.min(255, raw.charCodeAt(i + c) * 255 / a) : 0;
-        d[i + 3] = a;
-      }
-      canvas.getContext("2d").putImageData(img, 0, 0);
+  // 图层索引只在当前快照内有效。事件到达就作废旧行和未完成的读取。
+  var revision = 0, documentId = 0, refreshTimer, reading = null, writing = false;
+  var cache = new Map(), activeThumbs = 0, waiting = new Map(), pending = new Map();
+  function rows(v) {
+    return Array.isArray(v) ? v : v && Array.isArray(v.layers) ? v.layers : null;
+  }
+  function invalidate() {
+    revision++;
+    S.layersBusy = true;
+    waiting.clear();
+    H.emit("layerBusy");
+  }
+  H.layersChanged = function (event) {
+    if (event === "document.opened" || event === "document.closed") {
+      documentId++;
+      S.layers = [];
+      cache.clear();
+      H.emit("layer");
+    } else if (event === "history.changed" || event === "document.saved") {
+      cache.clear();
+    } else if (event === "layers.changed") {
+      // 作画也可能触发变更。只丢弃当前层，其他层按 UUID 复用。
+      S.layers.forEach(function (l) { if (l.current) cache.delete(l.uuid); });
     }
-    if (thumbs[layer.uuid]) paint(thumbs[layer.uuid]);
-    H.call("layers.thumbnail", { index: layer.index, maxEdge: 72 }, true).then(function (t) {
-      if (t && t.data) { thumbs[layer.uuid] = t; paint(t); }
+    invalidate();
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(H.loadLayers, 50);
+  };
+  H.loadLayers = function () {
+    clearTimeout(refreshTimer);
+    if (reading && reading.rev === revision) return reading.promise;
+    var req = reading = { rev: revision };
+    req.promise = H.call("layers.list", {}, true).then(function (v) {
+      if (reading !== req) return;
+      reading = null;
+      if (req.rev !== revision) return;
+      var list = rows(v);
+      S.layers = list ? list.slice().reverse() : [];
+      S.layersBusy = false;
+      H.emit("layer");
     });
+    return req.promise;
+  };
+
+  function mutate(method, target) {
+    if (writing || S.layersBusy || (!target && method !== "layers.create")) return;
+    if (target && (!target.uuid || S.layers.indexOf(target) < 0)) return;
+    var rev = revision, doc = documentId;
+    writing = true;
+    // 不用旧行上的 index。预检期间若收到新事件，丢弃这次操作。
+    var action = target ? H.call("layers.list", {}).then(function (v) {
+      if (rev !== revision) return;
+      var found = (rows(v) || []).filter(function (l) { return l.uuid === target.uuid; });
+      if (found.length !== 1 || !Number.isInteger(found[0].index) || found[0].index < 0) return;
+      var fresh = found[0], args = { index: fresh.index };
+      if (method === "layers.duplicate" && !fresh.current) return;
+      if (method === "layers.setVisible") args.visible = !fresh.visible;
+      return H.call(method, args);
+    }) : H.call(method, {});
+    return action.then(function () {
+      writing = false;
+      if (doc !== documentId) return;
+      if (rev !== revision && !S.layersBusy) return;
+      if (rev === revision) invalidate();
+      return H.loadLayers();
+    });
+  }
+  H.layerActivate = function (l) { return mutate("layers.setActive", l); };
+  H.layerEye = function (l) { return mutate("layers.setVisible", l); };
+  H.layerNew = function () { return mutate("layers.create"); };
+  H.layerDup = function () {
+    var c = S.layers.find(function (l) { return l.current; });
+    if (c) return mutate("layers.duplicate", c);
+  };
+
+  function paint(canvas, t) {
+    canvas.width = t.width; canvas.height = t.height;
+    var raw = atob(t.data), img = canvas.getContext("2d").createImageData(t.width, t.height), d = img.data;
+    for (var i = 0; i < d.length; i += 4) {
+      var a = raw.charCodeAt(i + 3);
+      for (var c = 0; c < 3; c++) d[i + c] = a ? Math.min(255, raw.charCodeAt(i + c) * 255 / a) : 0;
+      d[i + 3] = a;
+    }
+    canvas.getContext("2d").putImageData(img, 0, 0);
+    canvas.loaded = true;
+  }
+
+  // 滚动后只保留当前视口的队列。同时最多两次桥接调用，缓存最多 48 张。
+  function startThumb(job) {
+    var key = job.layer.uuid;
+    pending.set(key, job);
+    activeThumbs++;
+    H.call("layers.thumbnail", { index: job.layer.index, maxSize: 72 }, true).then(function (t) {
+      if (job.rev !== revision || !t || !t.data) return;
+      if (cache.size >= 48) cache.delete(cache.keys().next().value);
+      cache.set(key, t);
+      if (job.canvas.isConnected) paint(job.canvas, t);
+    }).finally(function () {
+      pending.delete(key);
+      activeThumbs--;
+      pump();
+    });
+  }
+  function pump() {
+    if (S.layersBusy) return;
+    waiting.forEach(function (job, key) {
+      if (activeThumbs >= 2 || pending.has(key)) return;
+      waiting.delete(key);
+      if (job.rev === revision && job.canvas.isConnected) startThumb(job);
+    });
+  }
+  H.visibleThumbs = function (stack) {
+    if (S.layersBusy || !stack.isConnected) return;
+    var bounds = stack.getBoundingClientRect();
+    waiting.clear();
+    // 从首个相交的行开始，滚动到底部也不逐行测量整个文档。
+    var lo = 0, hi = stack.children.length;
+    while (lo < hi) {
+      var mid = (lo + hi) >> 1;
+      if (stack.children[mid].getBoundingClientRect().bottom <= bounds.top) lo = mid + 1;
+      else hi = mid;
+    }
+    for (var i = lo; i < stack.children.length; i++) {
+      var row = stack.children[i], r = row.getBoundingClientRect();
+      if (r.top >= bounds.bottom) break;
+      if (r.bottom <= bounds.top) continue;
+      var l = row.layer, key = l.uuid, canvas = row.querySelector("canvas");
+      if (!key || canvas.loaded) continue;
+      var t = cache.get(key), job = pending.get(key);
+      if (t) paint(canvas, t);
+      else if (job && job.rev === revision) job.canvas = canvas;
+      else waiting.set(key, { layer: l, canvas: canvas, rev: revision });
+    }
+    pump();
   };
 
   // 这两次短调用同步完成，避免收起面板销毁网页时只保存了计时却没有安排任务。
@@ -227,14 +338,6 @@
     }).then(function (r) {
       if (r && r.colors) S.recent = r.colors.map(function (x) { return "#" + String(x).slice(-6).toUpperCase(); });
       H.emit("color");
-    });
-  };
-  H.loadLayers = function () {
-    var request = ++serial;
-    return H.call("layers.list", {}, true).then(function (v) {
-      if (!v) return;
-      var a = Array.isArray(v) ? v : v.layers || [];
-      merge(S, { layers: a.slice().reverse() }, request); H.emit("layer");
     });
   };
   H.loadView = function () {

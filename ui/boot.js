@@ -91,7 +91,6 @@
     });
   });
 
-  var lt;
   window.reverie.on("*", function (p) {
     var t = (p && p.type) || "";
     if (t === "document.opened" || t === "document.closed") {
@@ -101,7 +100,7 @@
     }
     if (/^brush\./.test(t)) H.loadBrush();
     else if (t === "color.changed") H.loadColor();
-    else if (/^layer/.test(t) || /history|document/.test(t)) { clearTimeout(lt); lt = setTimeout(H.loadLayers, 250); }
+    else if (/^layer/.test(t) || /history|document/.test(t)) H.layersChanged(t);
     else if (t === "viewport.changed") H.loadView();
     else if (/^tool\./.test(t)) H.loadOther();
   });
